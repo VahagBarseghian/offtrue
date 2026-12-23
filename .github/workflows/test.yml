@@ -17,6 +17,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+      # The tests read the typefaces that really draw the page: a bare runner has too few.
+      - run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends fonts-liberation fonts-dejavu-core fonts-dejavu-extra fonts-thai-tlwg
       - run: npm test
       - uses: ./
         with:
