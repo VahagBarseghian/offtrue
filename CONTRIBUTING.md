@@ -9,7 +9,7 @@ The most useful one is a check that is wrong: something reported that is not a p
 ## A change
 
 1. Open an issue first if the change is large. It saves your time.
-2. Run `npm test`. It needs Node 22.4 and an installed Chrome or Edge; without a browser, the tests that need one are skipped, and said. On Linux, install a few typefaces first, because the tests look at those that really draw the page: `fonts-liberation`, `fonts-dejavu-extra`, and `fonts-thai-tlwg`.
+2. Run `npm test`. It needs Node 22.4 and an installed Chrome or Edge; without a browser, the tests that need one are skipped, and said. On Linux, install `fonts-liberation`, `fonts-dejavu-extra`, and `fonts-thai-tlwg` first: the tests look at the typefaces that really draw the page.
 3. Add a test. Rules live in `src/judge.js` and need no browser: give them measures, and look at what they say.
 4. Add the sentence in both languages, in `src/words.js`: what, why, what to do.
 

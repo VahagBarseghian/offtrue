@@ -20,7 +20,9 @@ test('the page with mistakes: each one is found, in the two languages', { skip }
     const r = run('examples/reading-room/index.html', '--out', out, '--json', '--lang', 'fr');
     assert.equal(r.status, 1, r.stderr);
     const { screens: [wide, phone] } = JSON.parse(readFileSync(join(out, 'report.json'), 'utf8')).pages[0], keys = (s) => s.problems.map((p) => `${p.check}.${p.key}`);
-    for (const k of ['contrast.low', 'type.families', 'type.twins', 'type.tiny', 'lines.long', 'headings.many', 'alignment.astray', 'blanks.odd', 'blanks.heading', 'action.outline', 'targets.small', 'images.mute', 'images.filename']) assert.ok(keys(wide).includes(k), k);
+    // The page asks for three typefaces. A machine that has fewer draws it with fewer, and that is what is counted.
+    assert.equal(keys(wide).includes('type.families'), wide.facts.families.length > 2, String(wide.facts.families));
+    for (const k of ['contrast.low', 'type.twins', 'type.tiny', 'lines.long', 'headings.many', 'alignment.astray', 'blanks.odd', 'blanks.heading', 'action.outline', 'targets.small', 'images.mute', 'images.filename']) assert.ok(keys(wide).includes(k), k);
     assert.ok(keys(phone).includes('frame.overflow'));
     assert.match(readFileSync(join(out, 'report.md'), 'utf8'), /Le bouton principal, «\u00a0Reserve a table\u00a0», n’est qu’un contour/);
     assert.ok(readdirSync(out).filter((f) => /^1440x900.*\.jpg$/.test(f) && readFileSync(join(out, f)).length > 20000).length >= 2);
