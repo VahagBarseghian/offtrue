@@ -1,12 +1,15 @@
 /* The whole way, with a real browser. Skipped when none is installed. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { findBrowser } from '../src/browser.js';
+import { once } from 'node:events';
+import { clean, findBrowser } from '../src/browser.js';
+import { check } from '../src/check.js';
 
 const skip = !findBrowser() && 'no browser is installed', root = fileURLToPath(new URL('..', import.meta.url));
 const run = (...args) => spawnSync(process.execPath, ['bin/offtrue.js', ...args], { cwd: root, encoding: 'utf8', timeout: 180000 });
@@ -56,7 +59,74 @@ test('words whose ground goes away while the picture is taken are not judged on 
     assert.equal(screen.facts.contrast.unread, 1);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
-test('the command explains itself when something is missing', () => {
+const small = { sizes: [{ width: 800, height: 600 }], wait: 0, pictures: false };
+const html = (body, head = '') => `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>A page</title>${head}<style>body{color:#111;background:#fff}</style><h1>A page</h1>${body}</html>`;
+
+test('a page in a folder with spaces and accents: what it needs is found, what is hidden stays hidden, and what is missing is said', { skip }, async () => {
+  const home = mkdtempSync(join(tmpdir(), 'offtrue été ')), site = join(home, '.sortie 100%', 'pagé');
+  try {
+    mkdirSync(site, { recursive: true }); writeFileSync(join(site, '.env'), 'KEY=1'); writeFileSync(join(site, 'é #1.css'), 'h1{font-size:51px}');
+    writeFileSync(join(site, 'à lire.html'), html('<img src="no%20such.jpg" alt="Nothing"><script>onload=async()=>{document.title=(await fetch(".env")).status}</script>', '<link rel="stylesheet" href="%C3%A9%20%231.css">'));
+    const { pages: [p] } = await check(join(site, 'à lire.html'), small);
+    assert.equal(p.address, 'à lire.html'); assert.ok(p.screens[0].facts.sizes.includes(51)); assert.equal(p.title, '404');
+    assert.deepEqual(p.screens[0].missing.sort(), ['/.env', '/no such.jpg']);
+    await assert.rejects(check(site, small), /holds no index\.html/);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+test('a page that asks, moves away, never answers, or is not a page', { skip, timeout: 120000 }, async () => {
+  const server = createServer((q, a) => {
+    const say = (body, type = 'text/html') => a.writeHead(200, { 'content-type': type }).end(body);
+    if (q.url === '/asks') say(html('<p>\x1b[31mRed</p><button style="border:1px solid;padding:20px">\x1b]0;Owned</button><script>alert("Hello");confirm("Sure?")</script>'));
+    else if (q.url === '/moves') say(html('<p>Soon</p><script>setInterval(()=>window.__offtrue&&(location.href="/asks"),20)</script>')); else if (q.url === '/data') say('{}', 'application/json'); else if (q.url !== '/never') a.writeHead(q.url === '/gone' ? 410 : 404).end();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r)); const at = `127.0.0.1:${server.address().port}`;
+  try {
+    const asks = (await check(`${at}/asks`, small)).pages[0].screens[0];
+    assert.deepEqual(asks.facts.action.labels, [']0;Owned']); assert.doesNotMatch(JSON.stringify(asks), /\\u001b/);
+    await assert.rejects(check(`${at}/moves`, small), /went to another page/);
+    await assert.rejects(check(`${at}/data`, small), /is not a page: it is application\/json/); await assert.rejects(check(`${at}/gone`, small), /answered 410/);
+    await assert.rejects(check(`${at}/never`, { ...small, patience: 700 }), /did not answer within 2 seconds/);
+    await assert.rejects(check(`${at}/asks`, { ...small, ignore: ['.fine', 'p['] }), /ignore: "p\[" is not a selector/);
+  } finally { server.close(); server.closeAllConnections(); }
+});
+/* The limits are wide: the letters, and so their width, depend on the fonts of the computer. */
+test('lines are counted in every script: from right to left, without spaces, with raised figures, and in columns', { skip }, async () => {
+  const out = mkdtempSync(join(tmpdir(), 'offtrue-test-')), file = join(out, 'scripts.html'), p = (lang, text, times, style = 'width:400px') => `<p lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}" style="line-height:1.6;${style}">${text.repeat(times)}</p>`;
+  try {
+    writeFileSync(file, html(p('zh', '本域名供文档示例使用，无需事先获得许可。', 12, 'width:480px') + p('ar', 'هذا النطاق مخصص للاستخدام في أمثلة التوثيق دون الحاجة إلى إذن. ', 7) + p('th', 'โดเมนนี้มีไว้สำหรับใช้ในตัวอย่างเอกสารโดยไม่ต้องขออนุญาต', 9) + p('en', 'A line may hold a raised figure<sup>2</sup> or a lowered one<sub>3</sub>. ', 9) + p('en', 'Words that run from the foot of one column to the head of the next. ', 14, 'width:760px;columns:2;column-gap:24px')));
+    const { screens: [s] } = (await check(file, small)).pages[0];
+    assert.deepEqual(s.problems.filter((q) => q.key === 'short'), []); assert.ok(s.facts.lines.from >= 40 && s.facts.lines.to <= 160, JSON.stringify(s.facts.lines));
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});
+test('when it is stopped in the middle, the browser closes and its profile is deleted', { skip }, async () => {
+  const profiles = () => readdirSync(tmpdir()).filter((f) => /^offtrue-[A-Za-z\d]{6}$/.test(f)), before = profiles(), halt = new AbortController();
+  setTimeout(() => halt.abort(), 2500);
+  await assert.rejects(check('demo/index.html', { ...small, wait: 60000, signal: halt.signal }));
+  assert.deepEqual(profiles().filter((f) => !before.includes(f)), []);
+});
+test('a profile that the browser still holds is tried again, and named if it stays', async () => {
+  let n = 0; await clean('x', { pause: 1, remove: () => { if (++n < 20) throw new Error('busy'); } }); assert.equal(n, 20);
+  const said = once(process, 'warning'); await clean('/tmp/x', { tries: 2, pause: 1, remove: () => { throw new Error('busy'); } }); assert.match((await said)[0].message, /\/tmp\/x could not be deleted/);
+});
+test('a second report leaves none of the pictures of the first', { skip }, () => {
+  const out = mkdtempSync(join(tmpdir(), 'offtrue-test-')), file = join(out, 'page.html');
+  try {
+    writeFileSync(file, html('<p style="color:#bbb">Pale words.</p>')); writeFileSync(join(out, '800x600-2.jpg'), 'mine');
+    assert.equal(run(file, '--out', out, '--at', '800x600,800x600', '--wait', '0').status, 1); assert.ok(existsSync(join(out, '800x600.jpg')));
+    writeFileSync(file, html('<p>Dark words.</p>')); assert.equal(run(file, '--out', out, '--at', '800x600', '--wait', '0').status, 0);
+    assert.deepEqual(readdirSync(out).sort(), ['800x600-2.jpg', 'page.html', 'report.md']);
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});
+test('the command explains itself when something is wrong, before it opens a browser', () => {
   assert.equal(run('--help').status, 0);
-  for (const args of [['a.html', '--at', 'big'], ['a.html', '--lang', 'xx'], ['a.html', '--fail-on', 'x'], ['--nonsense']]) { const r = run(...args); assert.equal(r.status, 2); assert.match(r.stderr, /^offtrue: /); }
+  const page = 'demo/index.html';
+  for (const [args, m] of [[[page, '--at', 'big'], /not a screen/], [[page, '--lang', 'xx'], /--lang/], [[page, '--fail-on', 'x'], /--fail-on/], [['--nonsense'], /nonsense/], [[page, '--wait', 'abc'], /--wait/], [[page, '--out', 'README.md'], /is a file/], [[page, '--config', 'none.json'], /cannot be read/], [['demo/indx.html'], /no page at demo\/indx\.html/], [[page, '--browser', 'nowhere'], /no browser at/]]) {
+    const r = run(...args); assert.equal(r.status, 2, args.join(' ')); assert.match(r.stderr, /^offtrue: /); assert.match(r.stderr, m);
+  }
+  const out = mkdtempSync(join(tmpdir(), 'offtrue-test-')), file = join(out, 'offtrue.json');
+  try {
+    for (const [text, m] of [['{', /cannot be read/], ['null', /an object/], ['[]', /an object/], ['{"at":["390x844"]}', /"at" is written like/], ['{"ignore":".advert"}', /"ignore" is written like/], ['{"off":["weigth"]}', /"weigth" is unknown/], ['{"off":["type.twin"]}', /"type\.twin" is unknown; there are type\.families/], ['{"limits":{"sizes":"6"}}', /"sizes" is a number/], ['{"limits":[6]}', /"limits" is written like/], ['{"limit":{}}', /"limit" is unknown/]]) {
+      writeFileSync(file, text); const r = run(page, '--config', file); assert.equal(r.status, 2, text); assert.match(r.stderr, m);
+    }
+  } finally { rmSync(out, { recursive: true, force: true }); }
 });

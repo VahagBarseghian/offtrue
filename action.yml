@@ -3,7 +3,7 @@ description: Opens a web page and says, with measurements, what keeps it from be
 author: VisuAura
 branding: { icon: eye, color: gray-dark }
 inputs:
-  pages: { description: 'Addresses, pages, or folders, separated by spaces', required: true }
+  pages: { description: 'Addresses, pages, or folders, separated by spaces or lines', required: true }
   lang: { description: 'en or fr', default: en }
   at: { description: 'Screens', default: '1440x900,390x844' }
   fail-on: { description: 'fault, advice, or never', default: fault }
@@ -21,7 +21,7 @@ runs:
         CONFIG: ${{ inputs.config }}
         OUT: ${{ inputs.out }}
       run: |
-        read -r -a pages <<< "$PAGES"
+        read -r -d '' -a pages <<< "$PAGES" || true # one line or several
         set +e
         node "$GITHUB_ACTION_PATH/bin/offtrue.js" "${pages[@]}" --lang "$REPORT_LANG" --at "$SCREENS" --fail-on "$FAIL_ON" --out "$OUT" ${CONFIG:+--config "$CONFIG"}
         code=$?

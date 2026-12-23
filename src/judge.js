@@ -17,7 +17,9 @@ export const LIMITS = {
 
 const by = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 const near = (v, k) => Math.round(v * k) / k;
-const name = (url) => { try { return url.startsWith('data:') ? 'data:' : decodeURIComponent(new URL(url).pathname.split('/').pop()) || url; } catch { return url; } };
+/** An address as people read it: %C3%A9 is written é, and nothing in it can command a terminal. */
+export const readable = (url) => { try { url = decodeURIComponent(url); } catch { /* it stays as it is */ } return url.replace(/[\x00-\x1f\x7f-\x9f]/g, ' '); };
+const name = (url) => { try { return url.startsWith('data:') ? 'data:' : readable(new URL(url).pathname.split('/').pop()) || url; } catch { return url; } };
 const kb = (b) => Math.round(b / 1024);
 
 export function judge(m, limits = LIMITS, off = []) {
@@ -97,7 +99,7 @@ export function judge(m, limits = LIMITS, off = []) {
   const centre = (t) => [t.box.x + t.box.w / 2, t.box.y + t.box.h / 2];
   const crowded = (t) => m.targets.some((o) => { if (o === t) return false; const [x, y] = centre(t), dx = Math.max(o.box.x - x, 0, x - o.box.x - o.box.w), dy = Math.max(o.box.y - y, 0, y - o.box.y - o.box.h); return Math.hypot(dx, dy) < L.target / 2; });
   const free = m.targets.filter((t) => !t.inline), least = (t) => Math.min(t.box.w, t.box.h), small = free.filter((t) => least(t) < L.target - 0.5 && crowded(t)), thumb = phone ? free.filter((t) => !small.includes(t) && least(t) < L.targetPhone - 0.5) : [];
-  facts.targets = { count: free.length, small: small.length, thumb: thumb.length };
+  facts.targets = { count: free.length, small: small.length, thumb: thumb.length, least: L.targetPhone };
   if (small.length) add('targets', 'small', 'fault', small, { count: small.length, least: L.target, w: Math.round(small[0].box.w), h: Math.round(small[0].box.h) });
   if (thumb.length) add('targets', 'thumb', 'advice', thumb, { count: thumb.length, of: free.length, least: L.targetPhone });
 

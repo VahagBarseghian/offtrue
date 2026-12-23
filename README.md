@@ -16,13 +16,13 @@ You need Node 22.4 or later, and Chrome, Edge, or Chromium. You probably have on
 npx github:VahagBarseghian/offtrue https://example.com
 ```
 
-It also opens a file or a built folder, without a server:
+It also opens a file or a built folder, without a server, and the server on your own desk, as in `localhost:3000`:
 
 ```sh
 npx github:VahagBarseghian/offtrue dist/index.html --lang fr
 ```
 
-You get a folder, `offtrue-report`, with `report.md` and a picture of each place where something is wrong, on a wide screen and on a phone. A short page takes about twenty seconds; a very long one takes a few minutes.
+You get a folder, `offtrue-report`, with `report.md` and a picture of each place where something is wrong, on a wide screen and on a phone. If a style sheet or an image did not load, the report says which. A short page takes about twenty seconds; a very long one takes a few minutes.
 
 A line of the report looks like this:
 
@@ -89,7 +89,7 @@ In GitHub Actions, the report appears in the summary of the run, and the picture
 - uses: actions/checkout@v7
 - uses: VahagBarseghian/offtrue@v1.0.0
   with:
-    pages: dist/index.html
+    pages: dist/index.html   # or several, separated by spaces or lines
 - uses: actions/upload-artifact@v7
   if: always()
   with: { name: offtrue-report, path: offtrue-report }
@@ -104,6 +104,7 @@ import { check, markdown } from 'offtrue';
 
 const result = await check(['https://example.com'], { sizes: [{ width: 1440, height: 900 }], pictures: false });
 result.pages[0].screens[0].problems;  // [{ check: 'contrast', key: 'low', level: 'fault', data: { ratio: 2.48, … } }, …]
+result.pages[0].screens[0].missing;   // what did not load
 markdown(result, { lang: 'fr' });
 ```
 
@@ -111,6 +112,7 @@ markdown(result, { lang: 'fr' });
 
 - It does not know whether a page is beautiful, or whether it is true. A page can pass every check and be dull.
 - It reads one moment of the page. It does not click, log in, open menus, or look inside frames.
+- A Chinese, Japanese, or Korean sign counts as two characters of a line. Alignment is read on the left edge, so text written from right to left is left out of it.
 - It is not an accessibility audit. It finds some barriers, those that can be measured from the outside. A person who uses a screen reader will find others.
 - A page that moves while you scroll is judged where Offtrue stops, so two runs can differ. Words that never rest long enough for a picture are counted as not readable. When it reports a contrast there, look at the picture before you correct anything.
 - Text blended with what is behind it (`mix-blend-mode`) is counted, but not judged.
@@ -119,7 +121,7 @@ markdown(result, { lang: 'fr' });
 
 ## Privacy
 
-The page is opened by your own browser, on your own computer, in a new profile that is deleted afterwards. Nothing is sent to us or to anyone else. The page itself behaves as for any visitor: if it counts visits, it counts this one.
+The page is opened by your own browser, on your own computer, in a new profile that is deleted afterwards, also when you stop it with Ctrl-C. Nothing is sent to us or to anyone else. The page itself behaves as for any visitor: if it counts visits, it counts this one.
 
 ## Help
 

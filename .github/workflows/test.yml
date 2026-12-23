@@ -9,11 +9,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      matrix:
+        node: [22, 24, 26]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       - run: npm test
       - uses: ./
         with:
@@ -21,5 +24,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: offtrue-report
+          name: offtrue-report-${{ matrix.node }}
           path: offtrue-report

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { judge, LIMITS, CHECKS } from '../src/judge.js';
 import { LANGUAGES } from '../src/words.js';
 import { markdown } from '../src/report.js';
+import { address } from '../src/check.js';
 
 const box = (x, y, w, h) => ({ x, y, w, h });
 let n = 0;
@@ -95,4 +96,21 @@ test('both languages have the same sentences, and both reports can be written', 
   const spoilt = page({ first: [el({ label: 'Buy', step: 1, border: true })], headings: [], paragraphs: [el({ size: 13, lines: 6, usual: 110, leading: 1.1 })], contrast: [el({ ratio: 2, front: '#AAAAAA', back: '#FFFFFF', size: 17, weight: 400 })] });
   const result = { browser: 'Chrome 1', pages: [{ address: 'https://a.b/', title: 'A page', screens: [{ size: spoilt.size, ...judge(spoilt), pictures: [] }] }] };
   for (const lang of ['en', 'fr']) assert.doesNotMatch(markdown(result, { lang }), /undefined|NaN|\[object/);
+});
+const report = (m, more = {}, limits) => markdown({ browser: 'Chrome 1', pages: [{ address: 'https://a.b/', title: m.title, screens: [{ size: m.size, ...judge(m, limits), pictures: [], ...more }] }] });
+test('the words of a page stay words in the report', () => {
+  const text = '![x](https://a.b/spy.png) <img src=x> | **sold** `now`';
+  const t = report(page({ title: text, first: [el({ label: text, text, step: 1, border: true })], images: [el({ src: 'https://a.b/a_b_c%0A.jpg', alt: null, natural: [8, 5], shown: [8, 5] })] }));
+  assert.doesNotMatch(t, /(^|[^\\])(!?\[x\]|<img|\*\*sold|`now`)/); assert.match(t, /main button, “!\\\[x\\\]\(https/); assert.match(t, /alt attribute: a\\_b\\_c \.jpg/);
+  const table = t.split('\n').filter((l) => l.startsWith('|')); for (const l of table) assert.equal(l.match(/(?<!\\)\|/g).length, 3, l);
+});
+test('the report names the limit that you set, counts in the singular, and says what did not load', () => {
+  const m = page({ size: { width: 390, height: 844 }, targets: [el({ box: box(10, 10, 30, 30), inline: false })], headings: [el({ level: 1, text: 'One' })] });
+  assert.match(report(m), /1 target, none too small, 1 under 44 px/); assert.match(report(m, {}, { targetPhone: 32 }), /1 under 32 px/);
+  assert.match(report(m), /\| 1 text; .*\n/); assert.match(report(m), /1 H1, 1 heading \|/); assert.match(report(m), /kB in 1 request,/);
+  assert.match(report(m, { missing: ['/css/a.css'] }), /1 file did not load: `\/css\/a\.css`\. The page was measured without it\./);
+});
+test('an address is completed as you meant it, and a mistyped file is not taken for one', () => {
+  for (const [a, b] of [['example.com', 'https://example.com'], ['example.com/a.html', 'https://example.com/a.html'], ['www.été.fr', 'https://www.été.fr'], ['localhost:3000/a', 'http://localhost:3000/a'], ['192.168.1.4:8080', 'http://192.168.1.4:8080'], ['http://a.b', 'http://a.b'], ['file:///a.html', 'file:///a.html']]) assert.equal(address(a), b);
+  for (const a of ['dist/indx.html', 'indx.html', '../a.html', './a', 'C:\\site\\a.html', 'dist', '/tmp/a.html', 'javascript:alert(1)', '']) assert.throws(() => address(a), /there is no page at/, a);
 });

@@ -7,7 +7,7 @@ export function install(ignore) {
   const skip = ignore.join(',');
   const css = (e) => getComputedStyle(e);
   const id = (e) => { if (!O.ids.has(e)) { O.ids.set(e, O.els.length); O.els.push(e); } return O.ids.get(e); };
-  const clean = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
+  const clean = (t) => (t ?? '').replace(/[\s\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim(); // a page may hold signs that would command the terminal
   const short = (t, n = 60) => { t = clean(t); return t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t; };
   const BLOCK = /^(block|flex|grid|list-item|table|table-cell|table-caption|flow-root|inline-block|inline-flex|inline-grid)$/;
 
@@ -90,6 +90,11 @@ export function install(ignore) {
   const BUTTON = 'a[href],button,input[type=submit],input[type=button],[role=button]';
   O.buttons = () => [...document.querySelectorAll(BUTTON)].filter((e) => !out(e)).map(dressed).filter(Boolean);
 
+  /* Lines are counted word by word. Some scripts put no space between words: there, sign by sign. A Chinese, Japanese, or Korean sign is twice as wide as a letter, and counts as two. */
+  const ALONE = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Thai}\\p{Script=Lao}\\p{Script=Khmer}\\p{Script=Myanmar}\\u3001-\\u303f\\uff00-\\uffef';
+  const WORDS = new RegExp(`[${ALONE}]|[^\\s${ALONE}]+`, 'gu'), WIDE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3001-\u303f\uff00-\uffef]/u, ONE = new RegExp(`^[${ALONE}]$`, 'u');
+  const signs = (w) => [...w].reduce((n, c) => n + (WIDE.test(c) ? 2 : 1), ONE.test(w) ? 0 : 1);
+
   /* Everything that does not move with the scroll. */
   O.layout = () => {
     const texts = withText().filter(seen), vertical = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
@@ -101,15 +106,16 @@ export function install(ignore) {
     for (const e of texts) { const b = blockOf(e); if (!blocks.has(b)) blocks.set(b, []); blocks.get(b).push(...direct(e)); }
     const paragraphs = [...blocks].flatMap(([e]) => {
       if (clean(e.textContent).length < 100 || e.closest('pre,code')) return [];
-      const lines = []; let last = Infinity, all = 0;
+      const lines = []; let head = Infinity, foot = -Infinity, all = 0;
       const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
       for (let n; (n = walk.nextNode()) && all < 1500;) {
         if (blockOf(n.parentElement) !== e || hidden(n.parentElement)) continue;
-        for (const w of n.data.matchAll(/\S+/g)) {
+        for (const w of n.data.matchAll(WORDS)) {
           const g = document.createRange(); g.setStart(n, w.index); g.setEnd(n, w.index + w[0].length);
           const r = g.getClientRects()[0]; if (!r) continue;
-          if (r.left < last - 1) lines.push(0);
-          last = r.left; lines[lines.length - 1] += w[0].length + 1; all += w[0].length;
+          const middle = (r.top + r.bottom) / 2; // a line is a height, whichever way it is read
+          if (middle > foot || middle < head) { lines.push(0); head = r.top; foot = r.bottom; } else { head = Math.min(head, r.top); foot = Math.max(foot, r.bottom); }
+          lines[lines.length - 1] += signs(w[0]); all += w[0].length;
         }
       }
       const s = css(e), size = parseFloat(s.fontSize);
@@ -136,7 +142,7 @@ export function install(ignore) {
     };
     const edges = [...blocks.keys()].map((e) => { const q = rects(blocks.get(e)); return q.length ? [e, { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: q[0].top, bottom: q.at(-1).bottom }] : null; })
       .concat([...document.querySelectorAll('img,video,canvas,input:not([type=hidden]),textarea,select')].filter((e) => !out(e) && seen(e)).map((e) => [e, e.getBoundingClientRect()]))
-      .filter((x) => x && x[1].left > 1 && !x[0].closest('svg,button,[aria-hidden=true]') && !dressed(x[0].closest(BUTTON) ?? document.head) && starts(...x))
+      .filter((x) => x && x[1].left > 1 && css(x[0]).direction !== 'rtl' && !x[0].closest('svg,button,[aria-hidden=true]') && !dressed(x[0].closest(BUTTON) ?? document.head) && starts(...x))
       .map(([e, r]) => ({ ...who(e), left: r.left, top: r.top + scrollY, size: e.localName === 'img' ? 0 : parseFloat(css(e).fontSize) }));
 
     /* Blanks between neighbours that follow one another down the page. */

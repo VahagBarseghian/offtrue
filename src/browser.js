@@ -28,19 +28,19 @@ export async function openBrowser(path) {
     let said = '';
     const late = setTimeout(() => fail(new Error('the browser did not answer within a minute')), 60000);
     child.stderr.on('data', (d) => { said += d; const m = said.match(/DevTools listening on (ws:\S+)/); if (m) { clearTimeout(late); done(m[1]); } });
-    child.on('error', fail);
+    child.on('error', (e) => { clearTimeout(late); fail(new Error(`${exe} did not start: ${e.message}`)); });
     child.on('exit', (c) => { clearTimeout(late); fail(new Error(`the browser stopped at once (code ${c})`)); });
-  }).catch((e) => { child.kill(); clean(home); throw e; });
+  }).catch(async (e) => { child.kill(); await clean(home); throw e; });
 
   const socket = new WebSocket(address), waiting = new Map(), listeners = new Set();
-  let id = 0;
+  let id = 0, closing;
   await new Promise((done, fail) => { socket.onopen = done; socket.onerror = () => fail(new Error('the browser refused the connection')); });
   socket.onmessage = ({ data }) => {
     const m = JSON.parse(data);
     if (m.id) { const w = waiting.get(m.id); waiting.delete(m.id); if (m.error) w?.fail(new Error(`${w.method}: ${m.error.message}`)); else w?.done(m.result); } else for (const l of listeners) l(m);
   };
   socket.onclose = () => { for (const w of waiting.values()) w.fail(new Error('the browser closed')); waiting.clear(); };
-  const send = (method, params = {}, sessionId) => new Promise((done, fail) => { const n = ++id; waiting.set(n, { done, fail, method }); socket.send(JSON.stringify({ id: n, method, params, sessionId })); });
+  const send = (method, params = {}, sessionId) => new Promise((done, fail) => { if (socket.readyState !== WebSocket.OPEN) return fail(new Error('the browser closed')); const n = ++id; waiting.set(n, { done, fail, method }); socket.send(JSON.stringify({ id: n, method, params, sessionId })); });
 
   return {
     name: (await send('Browser.getVersion')).product.replace('Headless', '').replace('/', ' '),
@@ -67,16 +67,21 @@ export async function openBrowser(path) {
         async close() { listeners.delete(hear); await send('Target.disposeBrowserContext', { browserContextId }); },
       };
     },
-    async close() {
-      const over = new Promise((done) => child.once('exit', done));
-      send('Browser.close').catch(() => {});
-      await Promise.race([over, new Promise((r) => setTimeout(r, 5000))]);
-      if (child.exitCode === null) child.kill();
+    close: () => (closing ??= (async () => {
+      let late;
+      if (child.exitCode === null && child.signalCode === null) {
+        const over = new Promise((done) => child.once('exit', done));
+        send('Browser.close').catch(() => {});
+        await Promise.race([over, new Promise((r) => { late = setTimeout(r, 5000); })]); clearTimeout(late);
+        if (child.exitCode === null) child.kill();
+      }
       socket.close();
       await clean(home);
-    },
+    })()),
   };
 }
-async function clean(home) { // the browser lets go of its files a little after it stops
-  for (let i = 0; i < 12; i++) try { rmSync(home, { recursive: true, force: true }); return; } catch { await new Promise((r) => setTimeout(r, 250)); }
+/** Deletes the profile. The browser lets go of its files a little after it stops, and later still on a busy computer: it is tried for ten seconds, then said. */
+export async function clean(home, { tries = 40, pause = 250, remove = rmSync } = {}) {
+  for (let i = 0; i < tries; i++) try { remove(home, { recursive: true, force: true }); return; } catch { await new Promise((r) => setTimeout(r, pause)); }
+  process.emitWarning(`the temporary profile ${home} could not be deleted; you can delete it yourself`);
 }

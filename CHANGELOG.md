@@ -8,6 +8,7 @@ First version.
 
 - Eleven checks: contrast, type, lines, headings, alignment, blanks, main action, targets, images, weight, frame.
 - A report in English or in French, with the page photographed and marked, and the same in JSON.
-- A command, a function, and a GitHub Action.
+- A command, a function, and a GitHub Action, for an address, a file, a folder, or a server on your own desk.
+- What did not load is named, and a mistake in the settings is said before the browser opens.
 - Limits, checks, and parts of the page that can be changed or left out.
 - An example page with mistakes in it, and the same page put right.
