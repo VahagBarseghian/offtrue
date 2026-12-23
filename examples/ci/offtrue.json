@@ -1,0 +1,6 @@
+{
+  "limits": { "families": 2, "sizes": 8, "lineMax": 80, "pageKB": 2000 },
+  "off": ["type.twins"],
+  "ignore": [".advert"],
+  "at": "1440x900,390x844"
+}

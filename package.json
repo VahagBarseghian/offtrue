@@ -1,0 +1,18 @@
+{
+  "name": "offtrue",
+  "version": "1.0.0",
+  "description": "Opens a web page and says, with measurements, what keeps it from being clear: contrast, type, line length, alignment, blanks, buttons, targets, images, weight. In English and in French.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": { ".": "./src/index.js", "./package.json": "./package.json" },
+  "bin": { "offtrue": "bin/offtrue.js" },
+  "files": ["src", "bin"],
+  "engines": { "node": ">=22.4" },
+  "scripts": { "test": "node --test --test-concurrency=1 \"test/*.test.js\"" },
+  "keywords": ["design-review", "layout", "typography", "contrast", "accessibility", "alignment", "spacing", "audit", "ci", "github-action", "web-design"],
+  "author": "Vahag Barseghian (https://visuaura.com/)",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/VahagBarseghian/offtrue.git" },
+  "homepage": "https://github.com/VahagBarseghian/offtrue#readme",
+  "bugs": "https://github.com/VahagBarseghian/offtrue/issues"
+}

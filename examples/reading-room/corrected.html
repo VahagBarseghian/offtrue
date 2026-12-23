@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The Reading Room, the same page put right</title>
+<style>
+  /* An invented place. The same page as index.html, with every mistake put right and nothing else changed. */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #FBFAF6; color: #1B1E1D; font: 16px/1.5 Helvetica, Arial, sans-serif; }
+  header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+  header { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+  header b { font-size: 20px; }
+  nav a { margin-left: 24px; color: #1B1E1D; text-decoration: none; }
+  h1 { font: 400 52px/1.1 Helvetica, Arial, sans-serif; margin: 40px 0 16px; letter-spacing: -.02em; }
+  h2 { font-size: 26px; font-weight: 400; margin: 48px 0 16px; }
+  .lead { color: #5D6562; font-size: 20px; margin: 0 0 32px; max-width: 34em; }
+  .button { display: inline-block; padding: 12px 24px; background: #1B1E1D; color: #FBFAF6; text-decoration: none; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 64px 0 0; }
+  .cards img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
+  .cards h2 { font-size: 20px; margin: 16px 0 4px; }
+  .cards p { margin: 0; }
+  .cards small { font-size: 14px; color: #5D6562; }
+  .long p { margin: 0 0 16px; max-width: 55ch; }
+  .days { list-style: none; margin: 16px 0 0; padding: 0; }
+  .days a { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-right: 8px; border: 1px solid #1B1E1D; color: #1B1E1D; text-decoration: none; }
+  footer { margin-top: 64px; padding-top: 24px; padding-bottom: 40px; font-size: 14px; }
+  @media (max-width: 700px) {
+    header, main, footer { padding: 0 20px; } header { height: auto; padding: 16px 20px; } nav a { margin-left: 12px; }
+    h1 { font-size: 38px; } .cards { grid-template-columns: 1fr; } nav a { padding: 10px 0; } .days a { margin: 0 4px 8px 0; }
+  }
+  .plan { height: 1px; background: #D8D4C8; margin: 48px 0; }
+</style>
+</head>
+<body>
+<header><b>The Reading Room</b><nav><a href="#rooms">Rooms</a><a href="#about">About</a><a href="#days">Days</a></nav></header>
+<main>
+  <h1>A quiet table by the water</h1>
+  <p class="lead">Bring a book, or borrow one of ours. The tables face the harbour, and the light stays until evening.</p>
+  <a class="button" href="#days">Reserve a table</a>
+  <div class="cards" id="rooms">
+    <article><img src="court.jpg" alt="A tree over a table in a paved court"><h2>The court</h2><p>Under the tree, from April.</p><small>Twelve seats</small></article>
+    <article><img src="evening.jpg" alt="The house from above, late in the day"><h2>The long table</h2><p>For those who like company.</p><small>Sixteen seats</small></article>
+    <article><img src="plan.jpg" alt="The plan of the house: two wings around a court"><h2>The back room</h2><p>No telephones, please.</p><small>Six seats</small></article>
+  </div>
+  <div class="plan"></div>
+  <section class="long" id="about">
+    <h2>Why a reading room</h2>
+    <p>A library is for finding a book, and a café is for finding a friend. Between the two there was no place to sit down with something long and stay with it for a whole afternoon, so we cleared the ground floor and put in good chairs.</p>
+    <p>Nobody will ask you to order anything. There is a kettle, there are cups, and there is a shelf where people leave what they have finished. If you take one, leave another the next time you pass, or simply bring it back when you are done with it.</p>
+    <p>The room is open to everyone who can be quiet. Children are welcome in the court, where they do not have to be, and dogs are welcome everywhere as long as they are asleep, which in our experience takes them about ten minutes.</p>
+    <p>We close when the lamps in the harbour come on. In summer that is late, in winter it is early, and we have never found a better reason to stop reading than the end of the daylight itself.</p>
+    <p>If you would like to read aloud, tell us the day before. We will put a sign on the door and find you some listeners.</p>
+  </section>
+  <section id="days">
+    <h2>Choose a day</h2>
+    <p>Open all year, except when it snows.</p>
+    <p class="days"><a href="#m" aria-label="Monday">M</a><a href="#t" aria-label="Tuesday">T</a><a href="#w" aria-label="Wednesday">W</a><a href="#h" aria-label="Thursday">T</a><a href="#f" aria-label="Friday">F</a><a href="#s" aria-label="Saturday">S</a></p>
+  </section>
+</main>
+<footer>An invented place, for the Offtrue example. The house does not exist.</footer>
+</body>
+</html>

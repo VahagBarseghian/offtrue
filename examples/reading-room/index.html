@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>The Reading Room, a page with mistakes in it</title>
+<style>
+  /* An invented place. The page looks almost right; every mistake in it is on purpose. */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #FBFAF6; color: #1B1E1D; font: 16px/1.5 Helvetica, Arial, sans-serif; }
+  header, main, footer { max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+  header { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+  header b { font-size: 18px; }
+  nav a { margin-left: 24px; color: #1B1E1D; text-decoration: none; }
+  h1 { font: 400 52px/1.1 Georgia, serif; letter-spacing: -.01em; margin: 40px 0 16px; }
+  h2 { font-size: 26px; font-weight: 400; margin: 20px 0 32px; }
+  .lead { color: #9AA39F; font-size: 19px; margin: 0 0 32px; max-width: 34em; }
+  .button { display: inline-block; padding: 12px 24px; border: 1px solid #1B1E1D; color: #1B1E1D; text-decoration: none; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin: 64px 0 0; }
+  .cards img { display: block; width: 100%; aspect-ratio: 8 / 5; object-fit: cover; }
+  .cards h3 { font-size: 18px; margin: 16px 0 4px; }
+  .cards p { margin: 0; font-size: 17px; }
+  .cards small { font-size: 11px; color: #5D6562; }
+  .long p { margin: 0 0 16px; }
+  .long p.nudge { padding-left: 5px; margin-bottom: 27px; }
+  .days { list-style: none; margin: 24px 0 0; padding: 0; font-size: 14px; }
+  .days a { display: inline-block; font-size: 13px; line-height: 16px; margin-right: 2px; color: #1B1E1D; }
+  footer { margin-top: 64px; padding-top: 24px; padding-bottom: 40px; font-family: Verdana, sans-serif; font-size: 13px; }
+  @media (max-width: 700px) {
+    header, main, footer { padding: 0 20px; } header { height: auto; padding: 16px 20px; } nav a { margin-left: 12px; }
+    h1 { font-size: 38px; } .cards { grid-template-columns: 1fr; } .plan { width: 420px; }
+  }
+  .plan { height: 1px; background: #D8D4C8; margin: 48px 0; }
+</style>
+</head>
+<body>
+<header><b>The Reading Room</b><nav><a href="#rooms">Rooms</a><a href="#about">About</a><a href="#days">Days</a></nav></header>
+<main>
+  <h1>A quiet table by the water</h1>
+  <p class="lead">Bring a book, or borrow one of ours. The tables face the harbour, and the light stays until evening.</p>
+  <a class="button" href="#days">Reserve a table</a>
+  <div class="cards" id="rooms">
+    <article><img src="court.jpg"><h3>The court</h3><p>Under the tree, from April.</p><small>Twelve seats</small></article>
+    <article><img src="evening.jpg" alt="evening.jpg"><h3>The long table</h3><p>For those who like company.</p><small>Sixteen seats</small></article>
+    <article><img src="plan.jpg" alt="The plan of the house: two wings around a court"><h3>The back room</h3><p>No telephones, please.</p><small>Six seats</small></article>
+  </div>
+  <div class="plan"></div>
+  <section class="long" id="about">
+    <h1 style="font-size: 30px">Why a reading room</h1>
+    <p>A library is for finding a book, and a café is for finding a friend. Between the two there was no place to sit down with something long and stay with it for a whole afternoon, so we cleared the ground floor and put in good chairs.</p>
+    <p class="nudge">Nobody will ask you to order anything. There is a kettle, there are cups, and there is a shelf where people leave what they have finished. If you take one, leave another the next time you pass, or simply bring it back when you are done with it.</p>
+    <p>The room is open to everyone who can be quiet. Children are welcome in the court, where they do not have to be, and dogs are welcome everywhere as long as they are asleep, which in our experience takes them about ten minutes.</p>
+    <p>We close when the lamps in the harbour come on. In summer that is late, in winter it is early, and we have never found a better reason to stop reading than the end of the daylight itself.</p>
+    <p>If you would like to read aloud, tell us the day before. We will put a sign on the door and find you some listeners.</p>
+  </section>
+  <section id="days">
+    <p style="margin: 0 0 8px">Open all year, except when it snows.</p>
+    <h2>Choose a day</h2>
+    <p class="days"><a href="#m">M</a><a href="#t">T</a><a href="#w">W</a><a href="#h">T</a><a href="#f">F</a><a href="#s">S</a></p>
+  </section>
+</main>
+<footer>An invented place, for the Offtrue example. The house does not exist.</footer>
+</body>
+</html>

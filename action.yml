@@ -1,0 +1,29 @@
+name: Offtrue
+description: Opens a web page and says, with measurements, what keeps it from being clear.
+author: VisuAura
+branding: { icon: eye, color: gray-dark }
+inputs:
+  pages: { description: 'Addresses, pages, or folders, separated by spaces', required: true }
+  lang: { description: 'en or fr', default: en }
+  at: { description: 'Screens', default: '1440x900,390x844' }
+  fail-on: { description: 'fault, advice, or never', default: fault }
+  config: { description: 'Path of offtrue.json', default: '' }
+  out: { description: 'Folder for the report', default: offtrue-report }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PAGES: ${{ inputs.pages }}
+        REPORT_LANG: ${{ inputs.lang }}
+        SCREENS: ${{ inputs.at }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        CONFIG: ${{ inputs.config }}
+        OUT: ${{ inputs.out }}
+      run: |
+        read -r -a pages <<< "$PAGES"
+        set +e
+        node "$GITHUB_ACTION_PATH/bin/offtrue.js" "${pages[@]}" --lang "$REPORT_LANG" --at "$SCREENS" --fail-on "$FAIL_ON" --out "$OUT" ${CONFIG:+--config "$CONFIG"}
+        code=$?
+        if [ -f "$OUT/report.md" ]; then grep -v '^!\[' "$OUT/report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+        exit $code

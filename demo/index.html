@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offtrue: what is wrong with this page?</title>
+<meta name="description" content="A tool that opens a web page, measures it, and says what keeps it from being clear. Contrast, type, alignment, blanks, buttons, targets, images. In English and in French.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FFF4E2'/%3E%3Cpath d='M8 7v18M14 7l3 18M23 7v18' fill='none' stroke='%23101416' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header>
+  <a class="mark" href="https://visuaura.com/">VisuAura</a>
+  <a class="action" href="https://github.com/VahagBarseghian/offtrue">Get the code</a>
+</header>
+<main>
+  <div class="opening">
+    <h1>What is wrong with this page?</h1>
+    <p>Offtrue opens a page in your own browser, measures it, and says what keeps it from being clear. We made the page below with mistakes in it. Here is what it found.</p>
+  </div>
+
+  <section class="found" aria-labelledby="found-title">
+    <h2 id="found-title" class="quiet">The page, and what was found</h2>
+    <fieldset>
+      <legend class="quiet">Which picture to show</legend>
+      <label><input type="radio" name="view" value="before"> As we made it</label>
+      <label><input type="radio" name="view" value="marked" checked> As Offtrue marks it</label>
+      <label><input type="radio" name="view" value="after"> Put right</label>
+    </fieldset>
+    <div class="frame" tabindex="0" role="group" aria-label="The page of an invented reading room. On a small screen, slide the picture to see all of it.">
+      <img class="marked" src="../docs/report/1440x1420.jpg" width="1440" height="1420" alt="The page of an invented reading room, with fifteen kinds of problem framed and numbered: red for faults, blue for points to consider.">
+      <img class="before" src="../docs/before.webp" width="1440" height="1420" alt="The same page without marks. It looks almost right." loading="lazy">
+      <img class="after" src="../docs/after.webp" width="1440" height="1420" alt="The same page put right: one typeface, a filled button, darker text, shorter lines, and even blanks." loading="lazy">
+    </div>
+    <ol>
+      <li><b>1</b> The introduction is too pale: 2.48, and it needs 4.5</li>
+      <li><b>2</b> Three typefaces</li>
+      <li><b>3</b> Three texts of 11 pixels</li>
+      <li><b>4</b> Lines of up to 152 characters</li>
+      <li><b>5</b> Two main titles</li>
+      <li><b>6</b> The main button is only an outline</li>
+      <li><b>7</b> Six links too small, and too close</li>
+      <li><b>8</b> An image without a description</li>
+      <li><b>9</b> An image described as evening.jpg</li>
+      <li class="advice"><b>10</b> Nine sizes of text</li>
+      <li class="advice"><b>11</b> Sizes too close to be told apart</li>
+      <li class="advice"><b>12</b> A heading that skips a level</li>
+      <li class="advice"><b>13</b> A paragraph five pixels off the edge</li>
+      <li class="advice"><b>14</b> A blank of 27 pixels, where others are 16</li>
+      <li class="advice"><b>15</b> A heading nearer to what comes before</li>
+    </ol>
+  </section>
+
+  <section class="plain" aria-labelledby="run-title">
+    <div class="aside">
+      <h2 id="run-title">Ask it about yours</h2>
+      <p>One command, and nothing to install but Node. It uses the Chrome or Edge that you already have, and your page stays on your computer.</p>
+    </div>
+    <pre tabindex="0" aria-label="The command and the files it writes"><code>npx github:VahagBarseghian/offtrue https://example.com
+
+offtrue-report/
+  report.md         what is wrong, why, and what to do
+  1440x900.jpg      the page on a wide screen, marked
+  390x844.jpg       the page on a phone, marked</code></pre>
+  </section>
+
+  <section class="plain" aria-labelledby="does-title">
+    <div class="aside">
+      <h2 id="does-title">A measure, then a reason</h2>
+      <p>Each line of the report gives a number, says why it matters to a reader, and proposes a correction. You can change every limit, or leave a check out.</p>
+    </div>
+    <dl>
+      <div><dt>Faults</dt><dd>They stop someone from reading or using the page. In red. They can also stop a release.</dd></div>
+      <div><dt>Points to consider</dt><dd>A loss of care, or a choice of yours. In blue.</dd></div>
+      <div><dt>What it cannot say</dt><dd>Whether the page is beautiful, or whether it is true. That is still your work.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer>
+  <p>Made by <a href="https://visuaura.com/">VisuAura</a>. The reading room does not exist. MIT licence.</p>
+</footer>
+</body>
+</html>

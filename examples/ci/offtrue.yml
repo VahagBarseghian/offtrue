@@ -1,0 +1,21 @@
+# Copy this file to .github/workflows/offtrue.yml and change the pages.
+name: offtrue
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # Build your site here, if it needs building.
+      - uses: VahagBarseghian/offtrue@v1.0.0
+        with:
+          pages: dist/index.html dist/about.html
+          fail-on: fault
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: offtrue-report
+          path: offtrue-report
